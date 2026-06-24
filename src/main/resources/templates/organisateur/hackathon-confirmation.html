@@ -1,0 +1,72 @@
+<!doctype html>
+<html th:with="tabTitle='Confirmer le hackathon'" lang="fr">
+
+<head th:replace="~{_fragments/layout :: head(${tabTitle})}">
+  <meta charset="UTF-8">
+  <title>Confirmer le hackathon - Hackathon</title>
+</head>
+
+<body>
+
+  <header th:replace="~{_fragments/layout :: header }"></header>
+
+  <section class="container my-4">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-8">
+        <div class="card shadow-sm">
+          <div class="card-body p-4">
+            <h1 class="h4 mb-3">Confirmer la création du hackathon</h1>
+            <p class="text-muted">Vérifie les informations ci-dessous avant d'enregistrer définitivement l'événement.
+            </p>
+
+            <div class="table-responsive mb-4">
+              <table class="table align-middle">
+                <tbody>
+                  <tr>
+                    <th class="w-25">Nom</th>
+                    <td th:text="${item.nom}">Nom</td>
+                  </tr>
+                  <tr>
+                    <th>Description</th>
+                    <td th:text="${item.description}">Description</td>
+                  </tr>
+                  <tr>
+                    <th>Date de début</th>
+                    <td th:text="${item.dateDebut}">2026-06-01</td>
+                  </tr>
+                  <tr>
+                    <th>Date de fin</th>
+                    <td th:text="${item.dateFin}">2026-06-03</td>
+                  </tr>
+                  <tr>
+                    <th>Lieu</th>
+                    <td th:text="${item.lieu}">Lieu</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <form th:action="@{/organisateur/hackathons/nouveau/confirmer}" th:object="${item}" method="post">
+              <input type="hidden" th:field="*{nom}">
+              <input type="hidden" th:field="*{description}">
+              <input type="hidden" th:field="*{dateDebut}">
+              <input type="hidden" th:field="*{dateFin}">
+              <input type="hidden" th:field="*{lieu}">
+
+              <div class="d-flex gap-2 justify-content-end">
+                <a th:href="@{/organisateur/hackathons/nouveau}" class="btn btn-outline-secondary">Modifier</a>
+                <button type="submit" class="btn btn-success">Confirmer et créer</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer th:replace="~{_fragments/layout :: footer}"> </footer>
+  <th:block th:replace="~{_fragments/layout :: bottom-scripts}"></th:block>
+
+</body>
+
+</html>

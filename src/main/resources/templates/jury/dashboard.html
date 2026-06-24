@@ -1,0 +1,125 @@
+<!doctype html>
+<html th:with="tabTitle='Dashboard Jury'" lang="fr">
+
+<head th:replace="~{_fragments/layout :: head(${tabTitle})}">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../../static/css/styles.css" />
+</head>
+
+<body>
+
+  <!-- -->
+  <!-- En-tête de page - barre de navigation -->
+  <!-- -->
+  <header th:replace="~{_fragments/layout :: header }"></header>
+
+  <!-- -->
+  <!-- Contenu de la page -->
+  <!-- -->
+  <section class="container my-4">
+
+    <div class="row">
+
+      <!-- Sidebar gauche -->
+      <aside class="col-12 col-md-3 mb-4">
+        <div class="card shadow-sm">
+          <div class="card-body p-3">
+            <div class="d-flex align-items-center mb-3">
+              <div class="me-2">
+                <i class="bi-person-circle fs-2"></i>
+              </div>
+              <div>
+                <div class="fw-bold">[[${#authentication.name}]]</div>
+                <div class="text-muted small">Jury</div>
+              </div>
+            </div>
+
+            <ul class="list-unstyled">
+              <li class="mb-2"><a th:href="@{/jury/dashboard}" class="text-decoration-none">Vue d'ensemble</a></li>
+              <li class="mb-2"><a th:href="@{/jury/equipes}" class="text-decoration-none">Équipes à évaluer</a></li>
+              <li class="mb-2"><a th:href="@{/jury/mes-evaluations}" class="text-decoration-none">Mes évaluations</a>
+              </li>
+              <li class="mb-2"><a th:href="@{/jury/messages}" class="text-decoration-none">Messages</a></li>
+            </ul>
+
+          </div>
+        </div>
+      </aside>
+
+      <!-- Contenu principal -->
+      <main class="col-12 col-md-9">
+
+        <h2 class="mb-3">Espace Jury</h2>
+
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-sm-3">
+            <div class="card p-3 text-center shadow-sm">
+              <div class="text-muted small">Équipes assignées</div>
+              <div class="h3 m-0" th:text="${assignedCount != null ? assignedCount : 10}">10</div>
+              <div class="small text-muted">AI Innovation Challenge</div>
+            </div>
+          </div>
+
+          <div class="col-6 col-sm-3">
+            <div class="card p-3 text-center shadow-sm">
+              <div class="text-muted small">Évaluations complétées</div>
+              <div class="h3 m-0" th:text="${completedEval != null ? completedEval : 3}">3</div>
+              <div class="small text-muted">30% terminé</div>
+            </div>
+          </div>
+
+          <div class="col-6 col-sm-3">
+            <div class="card p-3 text-center shadow-sm">
+              <div class="text-muted small">En attente</div>
+              <div class="h3 m-0" th:text="${pendingEval != null ? pendingEval : 7}">7</div>
+              <div class="small text-muted">À évaluer</div>
+            </div>
+          </div>
+
+          <div class="col-6 col-sm-3">
+            <div class="card p-3 text-center shadow-sm">
+              <div class="text-muted small">Score moyen donné</div>
+              <div class="h3 m-0" th:text="${avgScore != null ? avgScore : 82}">82</div>
+              <div class="small text-muted">Sur 100 points</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mb-4 shadow-sm">
+          <div class="card-body d-flex flex-column flex-sm-row align-items-center justify-content-between">
+            <div class="mb-2 mb-sm-0">
+              <strong>Actions rapides</strong>
+            </div>
+            <div>
+              <a th:href="@{/jury/evaluer}" class="btn btn-primary me-2">Évaluer les équipes</a>
+              <a th:href="@{/hackathons}" class="btn btn-outline-secondary">Contacter l'organisateur</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Zone pour listes/évaluations en attente -->
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title">Évaluations en attente</h5>
+            <p class="text-muted">Aucune évaluation en attente pour le moment.</p>
+          </div>
+        </div>
+
+      </main>
+
+    </div>
+
+  </section> <!-- Fin Contenu de la page -->
+
+  <!-- -->
+  <!-- Pied de page -->
+  <!-- -->
+  <footer th:replace="~{_fragments/layout :: footer}"> </footer>
+
+  <!-- Scripts définis dans le layout -->
+  <th:block th:replace="~{_fragments/layout :: bottom-scripts}"></th:block>
+
+</body>
+
+</html>

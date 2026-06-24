@@ -1,0 +1,107 @@
+<!doctype html>
+<html th:with="tabTitle='Créer un hackathon'" lang="fr">
+
+<head th:replace="~{_fragments/layout :: head(${tabTitle})}">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Créer un hackathon - Hackathon</title>
+</head>
+
+<body>
+
+  <header th:replace="~{_fragments/layout :: header }"></header>
+
+  <section class="container my-4">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-8">
+        <div class="card shadow-sm">
+          <div class="card-body p-4 p-lg-5">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+              <div>
+                <h1 class="h3 mb-1">Créer un hackathon</h1>
+                <p class="text-muted mb-0">Renseigne les informations de base avant la confirmation finale.</p>
+              </div>
+              <a th:href="@{/organisateur/hackathons}" class="btn btn-outline-secondary">Retour à la liste</a>
+            </div>
+
+            <div th:replace="~{_fragments/component :: alert}"></div>
+
+            <form th:action="@{/organisateur/hackathons/nouveau}" th:object="${item}" method="post">
+              <div class="row my-4">
+                <div class="col-12 col-xl-3">
+                  <label for="nom" class="col-form-label">Nom *</label>
+                </div>
+                <div class="col">
+                  <input type="text" th:field="*{nom}" required maxlength="100" class="form-control"
+                    placeholder="Nom du hackathon" title="Nom du hackathon" autofocus>
+                  <div th:errors="*{nom}" class="text-danger"></div>
+                  <div th:if="${nomError != null}" class="text-danger" th:text="${nomError}"></div>
+                </div>
+              </div>
+
+              <div class="row my-4">
+                <div class="col-12 col-xl-3">
+                  <label for="description" class="col-form-label">Description *</label>
+                </div>
+                <div class="col">
+                  <textarea th:field="*{description}" required maxlength="5000" rows="5" class="form-control"
+                    placeholder="Décris l'objectif, le format et les attentes du hackathon"
+                    title="Description du hackathon"></textarea>
+                  <div th:errors="*{description}" class="text-danger"></div>
+                  <div th:if="${descriptionError != null}" class="text-danger" th:text="${descriptionError}"></div>
+                </div>
+              </div>
+
+              <div class="row my-4">
+                <div class="col-12 col-xl-3">
+                  <label for="dateDebut" class="col-form-label">Date de début *</label>
+                </div>
+                <div class="col">
+                  <input type="date" th:field="*{dateDebut}" required class="form-control"
+                    title="Date de début du hackathon">
+                  <div th:errors="*{dateDebut}" class="text-danger"></div>
+                  <div th:if="${dateDebutError != null}" class="text-danger" th:text="${dateDebutError}"></div>
+                </div>
+              </div>
+
+              <div class="row my-4">
+                <div class="col-12 col-xl-3">
+                  <label for="dateFin" class="col-form-label">Date de fin *</label>
+                </div>
+                <div class="col">
+                  <input type="date" th:field="*{dateFin}" required class="form-control"
+                    title="Date de fin du hackathon">
+                  <div th:errors="*{dateFin}" class="text-danger"></div>
+                  <div th:if="${dateFinError != null}" class="text-danger" th:text="${dateFinError}"></div>
+                </div>
+              </div>
+
+              <div class="row my-4">
+                <div class="col-12 col-xl-3">
+                  <label for="lieu" class="col-form-label">Lieu *</label>
+                </div>
+                <div class="col">
+                  <input type="text" th:field="*{lieu}" required maxlength="255" class="form-control"
+                    placeholder="Ville, campus, salle..." title="Lieu du hackathon">
+                  <div th:errors="*{lieu}" class="text-danger"></div>
+                  <div th:if="${lieuError != null}" class="text-danger" th:text="${lieuError}"></div>
+                </div>
+              </div>
+
+              <div class="d-flex justify-content-between align-items-center mt-4">
+                <a th:href="@{/organisateur/hackathons}" class="btn btn-outline-secondary">Annuler</a>
+                <button type="submit" class="btn btn-primary">Continuer</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer th:replace="~{_fragments/layout :: footer}"> </footer>
+  <th:block th:replace="~{_fragments/layout :: bottom-scripts}"></th:block>
+
+</body>
+
+</html>

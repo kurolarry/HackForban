@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<!-- -->
+<!-- Fragment Head -->
+<!-- -->
+
+<head th:fragment="head(titre)">
+  <meta charset="utf-8" />
+
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <link rel="icon" type="image/x-icon" th:href="@{/img/favicon.png}" />
+  <title th:text="(${! #strings.isEmpty(titre)} ?  ${titre} + ' - ' : '' ) + 'Hackathon'">HackForban</title>
+  <link rel="stylesheet" th:href="@{/css/styles.css}" />
+  <script th:src="@{/lib/jquery/jquery.min.js}"></script>
+</head> <!-- Fin Fragment Head -->
+
+
+<body >
+
+  <!--  -->
+  <!-- Fragment En-tête de page - Barre de navigation -->
+  <!--  -->
+  <header th:fragment="header" class="sticky-top">
+
+    <!-- Barre de navigation -->
+    <nav class="navbar navbar-expand-md navbar-light bg-white border-bottom shadow-sm py-2">
+      <div class=" container-fluid">
+
+        <!-- Logo et nom du site -->
+        <a class="navbar-brand" th:href="@{/}">
+          <picture>
+            <source media="(max-width: 768px)" th:srcset="@{/img/logo-carre-28.png}">
+            <img class="img-fluid" th:src="@{/img/logo-carre-40.png}">
+          </picture>
+          <span style="color: rgb(2, 31, 87);">HackForban</span>
+        </a>
+
+        <!-- Bouton menu -->
+        <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#menu1">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Section escamotable de la barre de navigation -->
+        <div class="collapse navbar-collapse" id="menu1">
+
+          <!-- Partie gauche de la section escamotable -->
+          <ul class="navbar-nav">
+
+            <!-- Liste déroulante A Propos -->
+            <li class="nav-item dropdown">
+              <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">A propos</a>
+              <ul class="dropdown-menu">
+                <li>
+                  <a th:href="@{/}" class="dropdown-item">Accueil</a>
+                </li>
+                <li>
+                  <a th:href="@{/qui-sommes-nous}" class="dropdown-item">Qui sommes-nous ?</a>
+                </li>
+                <li>
+                  <a th:href="@{/mentions-legales}" class="dropdown-item">Mentions légales</a>
+                </li>
+              </ul>
+            </li> <!-- Fin Liste déroulante A Propos -->
+
+            <!-- Liste déroulante Gestion -->
+            <li class="nav-item dropdown" sec:authorize="hasRole('ADMIN')">
+              <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Gestion</a>
+              <ul class="dropdown-menu">
+                <li>
+                  <a th:href="@{/compte/list}" class="dropdown-item">Comptes</a>
+                </li>
+              </ul>
+            </li> <!-- Fin Liste déroulante Gestion -->
+
+
+            <!-- Affichage du dashboard par profil -->
+            <li sec:authorize="hasRole('ADMIN')" class="nav-item">
+              <a th:href="@{/compte/list}" class="nav-link" >Mon dashboard</a>
+            </li>
+
+            <li sec:authorize="hasRole('ORGANISATEUR')" class="nav-item">
+              <a th:href="@{/organisateur/dashboard}" class="nav-link" >Mon dashboard</a>
+            </li>
+
+            <li sec:authorize="hasRole('MENTOR')" class="nav-item">
+              <a th:href="@{/mentor/dashboard}" class="nav-link" >Mon dashboard</a>
+            </li>
+
+            <li sec:authorize="hasRole('JURY')" class="nav-item">
+              <a th:href="@{/jury/dashboard}" class="nav-link" >Mon dashboard</a>
+            </li>
+
+            <li sec:authorize="hasRole('PARTICIPANT')" class="nav-item">
+              <a th:href="@{/participant/dashboard}" class="nav-link" >Mon dashboard</a>
+            </li>
+
+            <!-- Fin Affichage dashboard -->
+
+            <li class="nav-item" sec:authorize="isAuthenticated()">
+              <a th:href="@{/hackathons}" class="nav-link">Hackathons</a>
+            </li>
+
+          </ul> <!-- Fin Partie gauche de la section escamotable -->
+
+
+
+          <!-- Partie droite de la section escamotable -->
+          <ul class=" navbar-nav ms-auto">
+            <button type="button" class="btn btn-link p-0 text-muted text-decoration-none" aria-label="Mode sombre">
+              <i class="bi bi-moon"></i>
+            </button>
+
+            <!-- Liste déroulante Utilisateur -->
+            <li class="nav-item dropdown text-md-end" style="min-width: 8rem;">
+              <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                <i class="bi-person-circle">&nbsp;</i>
+                <span sec:authorize="isAuthenticated()" sec:authentication="name"></span>
+              </a>
+              <ul class="dropdown-menu">
+                <li sec:authorize="isAnonymous()">
+                  <a th:href="@{/connexion}" class="dropdown-item">Se connecter</a>
+                </li>
+                <li sec:authorize="isAnonymous()">
+                  <a th:href="@{/inscription}" class="dropdown-item">Créer un compte</a>
+                </li>
+                <li sec:authorize="isAuthenticated()">
+                  <a th:href="@{/logout?continue}" class="dropdown-item">Déconnexion</a>
+                </li>
+              </ul>
+            </li> <!-- Fin Liste déroulante Utilisateur -->
+
+          </ul> <!-- Fin Partie droite de la section escamotable -->
+
+        </div> <!-- Fin Section escamotable de la barre de navigation -->
+
+      </div> <!-- Fin container-fluid -->
+
+    </nav> <!-- Fin Barre de navigation -->
+
+  </header> <!-- Fin Fragment En-tête de page - Barre de naviation -->
+
+
+  <!--  -->
+  <!-- Fragment Pied de page -->
+  <!--  -->
+  <footer class=" text-bg-black py-4 text-center border-bottom" style="background-color: rgb(255, 255, 255);">
+
+    <div>
+      <p style="color:#6d28d9;"> <img th:src="@{/img/logo-carre-40.png}" style="max-height:36px;" > HackForban</p>
+      <p class="small text-muted mb-1"><i class="bi bi-envelope me-2" style="color:#6d28d9;"></i>contact@hackforban.com</p>
+      <p class="small text-muted"><i class="bi bi-geo-alt me-2" style="color:#10b981;"></i>43 Rue Sainte-Anne, 87000 Limoges</p>
+    </div>
+
+    &copy; [[${#dates.format(#dates.createNow(), 'yyyy')}]] • Hackat'innov | FORBAN
+    <br><br>
+  </footer> <!-- Fin Fragment Pied de page -->
+
+
+  <!--  -->
+  <!-- Fragment Scripts définis dans le layout -->
+  <!--  -->
+  <th:block th:fragment="bottom-scripts">
+    <script th:src="@{/lib/bootstrap/bootstrap.bundle.min.js}"></script>
+  </th:block> <!-- Fin Fragment Scripts définis dans le layout -->
+
+</body>
+
+</html>

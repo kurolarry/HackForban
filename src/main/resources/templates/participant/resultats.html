@@ -1,0 +1,103 @@
+<!doctype html>
+<html th:with="tabTitle='Résultats participant'" lang="fr">
+
+<head th:replace="~{_fragments/layout :: head(${tabTitle})}">
+  <meta charset="UTF-8">
+  <title>Résultats participant - Hackathon</title>
+</head>
+
+<body>
+
+  <header th:replace="~{_fragments/layout :: header }"></header>
+
+  <section class="container my-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+      <div>
+        <h1 class="h3 mb-1">Résultats</h1>
+        <p class="text-muted mb-0">Classements et notes attribuées par chaque jury.</p>
+      </div>
+      <a th:href="@{/participant/dashboard}" class="btn btn-outline-primary">Retour aux hackathons</a>
+    </div>
+
+    <div th:if="${equipeCourante != null}" class="alert alert-light border mb-4">
+      Votre équipe actuelle : <strong th:text="${equipeCourante.nom}">Équipe</strong>
+      <span th:if="${hackathonCourant != null}" class="text-muted"> - <span
+          th:text="${hackathonCourant.nom}">Hackathon</span></span>
+    </div>
+
+    <div th:if="${hackathons == null or #lists.isEmpty(hackathons)}" class="alert alert-info">
+      Aucun résultat n'est disponible pour le moment.
+    </div>
+
+    <div th:if="${hackathons != null and not #lists.isEmpty(hackathons)}" class="row g-4">
+      <div class="col-12" th:each="hackathonView : ${hackathons}">
+        <div class="card shadow-sm">
+          <div class="card-body p-4">
+            <div class="d-flex flex-column flex-md-row justify-content-between gap-2 mb-3">
+              <div>
+                <h2 class="h5 mb-1" th:text="${hackathonView.hackathon.nom}">Hackathon</h2>
+                <div class="text-muted small">
+                  Du <span th:text="${hackathonView.hackathon.dateDebut}">2026-06-01</span> au
+                  <span th:text="${hackathonView.hackathon.dateFin}">2026-06-03</span>
+                </div>
+              </div>
+              <span class="badge text-bg-light border" th:text="${hackathonView.projets.size()} + ' projet(s)'">0
+                projet</span>
+            </div>
+
+            <div th:if="${hackathonView.projets == null or #lists.isEmpty(hackathonView.projets)}"
+              class="alert alert-light mb-0">
+              Aucun projet n'a encore été soumis pour ce hackathon.
+            </div>
+
+            <div th:if="${hackathonView.projets != null and not #lists.isEmpty(hackathonView.projets)}"
+              class="table-responsive">
+              <table class="table align-middle">
+                <thead>
+                  <tr>
+                    <th>Rang</th>
+                    <th>Projet</th>
+                    <th>Équipe</th>
+                    <th>Notes par jury</th>
+                    <th class="text-end">Moyenne</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:each="projetView : ${hackathonView.projets}"
+                    th:classappend="${equipeCourante != null and projetView.projet.idEquipe == equipeCourante.idEquipe} ? ' table-primary' : ''">
+                    <td class="fw-semibold" th:text="${projetView.rang}">1</td>
+                    <td>
+                      <div class="fw-semibold" th:text="${projetView.projet.nomProjet}">Projet</div>
+                      <div class="text-muted small" th:if="${projetView.projet.nomFichierPdf != null}"
+                        th:text="${projetView.projet.nomFichierPdf}">projet.pdf</div>
+                    </td>
+                    <td th:text="${projetView.nomEquipe}">Équipe</td>
+                    <td>
+                      <div class="d-flex flex-wrap gap-2">
+                        <span class="badge text-bg-light border" th:each="note : ${projetView.notes}"
+                          th:text="${note.nomJury + ' : ' + note.note}">Jury : 0</span>
+                      </div>
+                      <div th:if="${projetView.notes == null or #lists.isEmpty(projetView.notes)}"
+                        class="text-muted small">
+                        Aucune note pour le moment.
+                      </div>
+                    </td>
+                    <td class="text-end fw-semibold"
+                      th:text="${projetView.moyenne != null ? #numbers.formatDecimal(projetView.moyenne, 1, 2) : '—'}">—
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer th:replace="~{_fragments/layout :: footer}"> </footer>
+  <th:block th:replace="~{_fragments/layout :: bottom-scripts}"></th:block>
+
+</body>
+
+</html>

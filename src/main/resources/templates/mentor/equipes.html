@@ -1,0 +1,72 @@
+<!doctype html>
+<html th:with="tabTitle='Mes équipes mentor'" lang="fr">
+
+<head th:replace="~{_fragments/layout :: head(${tabTitle})}">
+  <meta charset="UTF-8">
+  <title>Mes équipes mentor - Hackathon</title>
+</head>
+
+<body>
+
+  <header th:replace="~{_fragments/layout :: header }"></header>
+
+  <section class="container my-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+      <div>
+        <h1 class="h3 mb-1">Mes équipes</h1>
+        <p class="text-muted mb-0">Équipes et projets qui vous sont réellement assignés.</p>
+      </div>
+      <a th:href="@{/mentor/dashboard}" class="btn btn-outline-primary">Retour au dashboard</a>
+    </div>
+
+    <div th:if="${equipesAssignees == null or #lists.isEmpty(equipesAssignees)}" class="alert alert-info">
+      Aucune équipe ne vous est encore assignée.
+    </div>
+
+    <div th:if="${equipesAssignees != null and not #lists.isEmpty(equipesAssignees)}" class="row g-3">
+      <div class="col-12 col-lg-6" th:each="equipe : ${equipesAssignees}">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between gap-3 mb-2">
+              <div>
+                <h2 class="h5 mb-1" th:text="${equipe.nom}">Équipe</h2>
+                <div class="text-muted small">
+                  Hackathon : <span
+                    th:text="${hackathonParEquipe != null and hackathonParEquipe.containsKey(equipe.idEquipe) and hackathonParEquipe.get(equipe.idEquipe) != null ? hackathonParEquipe.get(equipe.idEquipe).nom : 'Hackathon'}">Hackathon</span>
+                </div>
+              </div>
+              <span class="badge text-bg-light border" th:text="${equipe.idEquipe}">1</span>
+            </div>
+
+            <div class="row g-2 small mb-3">
+              <div class="col-6">
+                <div class="text-muted">Membres</div>
+                <div class="fw-semibold"
+                  th:text="${membresParEquipe != null ? membresParEquipe.get(equipe.idEquipe) : 0}">0</div>
+              </div>
+              <div class="col-6">
+                <div class="text-muted">Projet</div>
+                <div class="fw-semibold"
+                  th:text="${projetDeposeParEquipe != null and projetDeposeParEquipe.get(equipe.idEquipe) ? 'Déposé' : 'En attente'}">
+                  En attente</div>
+              </div>
+            </div>
+
+            <div class="alert alert-light border mb-0">
+              <div class="fw-semibold mb-1">Statut de suivi</div>
+              <div class="small text-muted">
+                Cette équipe peut être suivie via les projets déposés et les notes de jury visibles dans les résultats.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer th:replace="~{_fragments/layout :: footer}"> </footer>
+  <th:block th:replace="~{_fragments/layout :: bottom-scripts}"></th:block>
+
+</body>
+
+</html>

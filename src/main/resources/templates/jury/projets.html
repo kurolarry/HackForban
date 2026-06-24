@@ -1,0 +1,87 @@
+<!doctype html>
+<html th:with="tabTitle='Projets Jury'" lang="fr">
+
+<head th:replace="~{_fragments/layout :: head(${tabTitle})}">
+  <meta charset="UTF-8">
+  <title>Projets Jury - Hackathon</title>
+</head>
+
+<body>
+
+  <header th:replace="~{_fragments/layout :: header }"></header>
+
+  <section class="container my-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+      <div>
+        <h1 class="h3 mb-1" th:text="${modeEvaluation ? 'Évaluer les projets' : 'Équipes à évaluer'}">Équipes à évaluer
+        </h1>
+        <p class="text-muted mb-0">Projets déposés par les équipes liées aux hackathons qui vous sont assignés.</p>
+      </div>
+      <a th:if="${modeEvaluation}" th:href="@{/jury/mes-evaluations}" class="btn btn-outline-primary">Mes
+        évaluations</a>
+    </div>
+
+    <div th:replace="~{_fragments/component :: alert}"></div>
+
+    <div th:if="${equipes == null or #lists.isEmpty(equipes)}" class="alert alert-info">
+      Aucun projet assigné pour le moment.
+    </div>
+
+    <div th:if="${equipes != null and not #lists.isEmpty(equipes)}" class="row g-3">
+      <div class="col-12 col-lg-6" th:each="equipe : ${equipes}">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between gap-3 mb-2">
+              <div>
+                <h2 class="h5 mb-1" th:text="${equipe.nom}">Équipe</h2>
+                <div class="text-muted small"
+                  th:text="${hackathonParEquipe != null and hackathonParEquipe.containsKey(equipe.idEquipe) ? hackathonParEquipe.get(equipe.idEquipe).nom : 'Hackathon'}">
+                  Hackathon</div>
+              </div>
+              <span class="badge text-bg-light border" th:text="${equipe.idEquipe}">1</span>
+            </div>
+
+            <div class="mb-3">
+              <div class="text-muted small">Projet</div>
+              <div class="fw-semibold"
+                th:text="${projetParEquipe != null and projetParEquipe.containsKey(equipe.idEquipe) ? projetParEquipe.get(equipe.idEquipe).nomProjet : 'Aucun projet déposé'}">
+                Projet</div>
+              <a th:if="${projetParEquipe != null and projetParEquipe.containsKey(equipe.idEquipe)}"
+                th:href="@{/jury/projets/{id}/pdf(id=${projetParEquipe.get(equipe.idEquipe).idProjet})}"
+                class="small text-decoration-none">
+                Consulter le PDF
+              </a>
+            </div>
+
+            <div class="small text-muted mb-3"
+              th:if="${modeEvaluation and projetParEquipe != null and projetParEquipe.containsKey(equipe.idEquipe) and noteParProjet != null and noteParProjet.containsKey(projetParEquipe.get(equipe.idEquipe).idProjet)}">
+              Note actuelle : <span class="fw-semibold"
+                th:text="${noteParProjet.get(projetParEquipe.get(equipe.idEquipe).idProjet).note}">0</span>/100
+            </div>
+
+            <form th:if="${modeEvaluation and projetParEquipe != null and projetParEquipe.containsKey(equipe.idEquipe)}"
+              th:action="@{/jury/evaluer}" method="post" class="d-flex gap-2 align-items-end">
+              <input type="hidden" name="idProjet" th:value="${projetParEquipe.get(equipe.idEquipe).idProjet}">
+              <div class="flex-grow-1">
+                <label class="form-label small mb-1">Note /100</label>
+                <input type="number" name="note" min="0" max="100" class="form-control" placeholder="0 à 100"
+                  th:value="${noteParProjet != null and noteParProjet.containsKey(projetParEquipe.get(equipe.idEquipe).idProjet) ? noteParProjet.get(projetParEquipe.get(equipe.idEquipe).idProjet).note : ''}">
+              </div>
+              <button type="submit" class="btn btn-primary">Enregistrer</button>
+            </form>
+
+            <div th:if="${!modeEvaluation}" class="alert alert-light border mb-0">
+              Cet espace présente les projets visibles par le jury pour cette équipe.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer th:replace="~{_fragments/layout :: footer}"> </footer>
+  <th:block th:replace="~{_fragments/layout :: bottom-scripts}"></th:block>
+
+</body>
+
+</html>

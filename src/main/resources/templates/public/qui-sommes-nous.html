@@ -1,0 +1,109 @@
+<!doctype html>
+<html th:with="tabTitle='Qui sommes-nous ?'" lang="fr">
+
+<head th:replace="~{_fragments/layout :: head(${tabTitle})}">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../../static/css/styles.css" />
+</head>
+
+<body class="organisateur-shell">
+
+  <!-- -->
+  <!-- En-tête de page - barre de navigation -->
+  <!-- -->
+  <header th:replace="~{_fragments/layout :: header }"></header>
+
+  <!-- -->
+  <!-- Contenu de la page -->
+  <!-- -->
+  <section class="container my-3">
+
+    <!-- Rubrique 1 -->
+    <div class="row gy-4">
+
+      <!-- Colonne 1 -->
+      <div class=" col-12 col-md-6 d-flex flex-column justify-content-center">
+
+        <!-- Titre en haut de la page -->
+        <h2 class="mb-4 text-center">Qui sommes-nous ?</h2>
+
+        <!-- Ajustement en largeur -->
+        <div class="mt-lg-4 mx-auto" style="max-width: 26rem;">
+
+          <h3>Notre mission</h3>
+
+          <p>
+            HackForBan est une plateforme dédiée à l’organisation et à la gestion de hackathons.
+            Notre objectif est de simplifier chaque étape de la création d’un événement technologique :
+            inscriptions, gestion des équipes, suivi des projets et communication entre participants.
+          </p>
+
+          <p>
+            Nous accompagnons les écoles, associations, communautés tech et entreprises
+            dans la création d’événements innovants favorisant la collaboration,
+            l’apprentissage et l’émergence de nouvelles idées.
+          </p>
+
+        </div> <!-- Fin Ajustement en largeur -->
+
+      </div> <!-- Fin Colonne 1 -->
+
+      <!-- Colonne 2, photo -->
+      <div class="col-12 col-md-6 d-flex align-items-center justify-content-center">
+        <div style=" max-width:25rem;">
+          <img class=" img-fluid " th:src="@{/img/logo.png}">
+        </div>
+      </div> <!-- Fin Colonne 2 -->
+
+    </div> <!-- Fin Rubrique 1 -->
+
+    <!-- Rubrique 2 -->
+    <div class="row gy-4 mt-4">
+
+      <!-- Colonne 1 -->
+      <div class=" col-12 col-md-6 order-md-last d-flex flex-column justify-content-center">
+
+        <!-- Ajustement en largeur -->
+        <div class="mx-auto" style="max-width: 26rem;">
+
+          <h3>Notre vision</h3>
+
+          <p>
+            Organiser un hackathon peut rapidement devenir complexe lorsque les outils sont dispersés.
+            HackForBan a été créé pour centraliser toutes les fonctionnalités essentielles
+            dans une seule plateforme intuitive et moderne.
+          </p>
+
+          <p>
+            Nous voulons rendre les hackathons plus accessibles, plus collaboratifs
+            et plus simples à gérer, afin de permettre aux organisateurs
+            de se concentrer sur l’innovation et l’expérience des participants.
+          </p>
+
+        </div> <!-- Fin Ajustement en largeur -->
+
+      </div> <!-- Fin Colonne 1 -->
+
+      <!-- Colonne 2, photo -->
+      <div class="col-12 col-md-6 d-flex align-items-center justify-content-center">
+        <div style=" max-width:25rem;">
+          <img class="img-fluid" th:src="@{/img/logo.png}">
+        </div>
+      </div> <!-- Fin Colonne 2 -->
+
+    </div> <!-- Fin Rubrique 2 -->
+
+  </section> <!-- Fin Contenu de la page -->
+
+  <!-- -->
+  <!-- Pied de page -->
+  <!-- -->
+  <footer th:replace="~{_fragments/layout :: footer}"></footer>
+
+  <!-- Scripts définis dans le layout -->
+  <th:block th:replace="~{_fragments/layout :: bottom-scripts}"></th:block>
+
+</body>
+
+</html>

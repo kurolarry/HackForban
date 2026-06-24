@@ -1,0 +1,232 @@
+<!doctype html>
+<html th:with="tabTitle='Inscription'" lang="fr">
+
+<head th:replace="~{_fragments/layout :: head(${tabTitle})}">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../../static/css/styles.css" />
+</head>
+
+<body>
+
+  <!-- En-tête de page - barre de navigation -->
+  <header th:replace="~{_fragments/layout :: header }"></header>
+
+  <!-- Contenu de la page -->
+  <section class="container my-4">
+
+    <h2 class="mb-4 text-center">Inscription</h2>
+
+    <div class="mt-lg-5 mx-auto inscription-wizard" style="max-width: 42rem;">
+
+      <form th:action="@{/inscription}" th:object="${item}" method="post">
+
+        <input type="hidden" id="activeStep" th:value="${activeStep != null ? activeStep : 1}" />
+
+        <div class="wizard-progress mb-4">
+          <div class="wizard-step" data-step="1">
+            <span>1</span>
+            <strong>Compte</strong>
+          </div>
+          <div class="wizard-line"></div>
+          <div class="wizard-step" data-step="2">
+            <span>2</span>
+            <strong>Profil</strong>
+          </div>
+        </div>
+
+        <section class="wizard-panel" data-step-panel="1">
+          <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body p-4 p-lg-5">
+              <h3 class="h5 mb-4">Informations du compte</h3>
+
+              <div class="row my-4">
+                <div class="col-12 col-xl-4">
+                  <label for="pseudo" class="col-form-label">Pseudo *</label>
+                </div>
+                <div class="col">
+                  <input type="text" th:field="*{pseudo}" required minlength="3" maxlength="25" autofocus
+                    class="form-control">
+                  <div th:errors="*{pseudo}" class="text-danger"></div>
+                </div>
+              </div>
+
+              <div class="row my-4">
+                <div class="col-12 col-xl-4">
+                  <label for="email" class="col-form-label">E-mail *</label>
+                </div>
+                <div class="col">
+                  <input type="email" th:field="*{email}" required maxlength="50" class="form-control">
+                  <div th:errors="*{email}" class="text-danger"></div>
+                </div>
+              </div>
+
+              <div class="row my-4">
+                <div class="col-12 col-xl-4">
+                  <label for="motDePasse" class="col-form-label">Mot de passe *</label>
+                </div>
+                <div class="col">
+                  <div class="input-group">
+                    <input type="password" th:field="*{motDePasse}" required minlength="3" maxlength="30"
+                      class="form-control">
+                    <button type="button" onclick="showHidePassword()" class="input-group-text btn-link">
+                      <i id="eyeIcon" class="bi-eye"></i></button>
+                  </div>
+                  <div th:errors="*{motDePasse}" class="text-danger"></div>
+                </div>
+              </div>
+
+              <div class="row my-4">
+                <div class="col-12 col-xl-4">
+                  <label for="role" class="col-form-label">Rôle *</label>
+                </div>
+                <div class="col">
+                  <select th:field="*{role}" required class="form-select" id="roleSelect">
+                    <option value="">-- Sélectionner un rôle --</option>
+                    <option value="PARTICIPANT">Participant</option>
+                    <option value="MENTOR">Mentor</option>
+                    <option value="ORGANISATEUR">Organisateur</option>
+                    <option value="JURY">Jury</option>
+                  </select>
+                  <div th:errors="*{role}" class="text-danger"></div>
+                  <small class="text-muted">Seul un administrateur peut créer un compte ADMIN</small>
+                </div>
+              </div>
+
+              <div class="mt-4 text-end">
+                <button type="button" class="btn btn-primary" id="goStep2">Continuer</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="wizard-panel d-none" data-step-panel="2">
+          <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body p-4 p-lg-5">
+              <h3 class="h5 mb-4">Profil utilisateur</h3>
+
+              <div class="alert alert-light border">
+                Complétez votre profil. Ces informations seront enregistrées dans la table liée à votre rôle.
+              </div>
+
+              <div class="row my-4">
+                <div class="col-12 col-xl-4">
+                  <label for="nom" class="col-form-label">Nom *</label>
+                </div>
+                <div class="col">
+                  <input type="text" th:field="*{nom}" required maxlength="100" class="form-control">
+                  <div th:errors="*{nom}" class="text-danger"></div>
+                </div>
+              </div>
+
+              <div class="row my-4">
+                <div class="col-12 col-xl-4">
+                  <label for="prenom" class="col-form-label">Prénom *</label>
+                </div>
+                <div class="col">
+                  <input type="text" th:field="*{prenom}" required maxlength="100" class="form-control">
+                  <div th:errors="*{prenom}" class="text-danger"></div>
+                </div>
+              </div>
+
+              <div class="row my-4">
+                <div class="col-12 col-xl-4">
+                  <label class="col-form-label">Informations selon le rôle</label>
+                </div>
+                <div class="col">
+                  <div class="border rounded p-3 bg-light" id="roleHint">
+                    Des champs complémentaires pourront être affichés ici selon le rôle sélectionné.
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-4 d-flex justify-content-between">
+                <button type="button" class="btn btn-outline-secondary" id="backStep1">Retour</button>
+                <div>
+                  <input type="submit" class="btn btn-primary" value="Créer mon compte">
+                  <a th:href="@{/connexion}" class="btn btn-outline-secondary">Déjà inscrit ?</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </form>
+
+    </div>
+
+  </section>
+
+  <div th:replace="~{_fragments/component :: alert}"></div>
+
+  <footer th:replace="~{_fragments/layout :: footer}"></footer>
+
+  <th:block th:replace="~{_fragments/layout :: bottom-scripts}"></th:block>
+
+  <script>
+    function getActiveStep() {
+      var step = parseInt($('#activeStep').val() || '1', 10)
+      return isNaN(step) ? 1 : step
+    }
+
+    function setActiveStep(step) {
+      $('[data-step-panel]').addClass('d-none')
+      $('[data-step-panel="' + step + '"]').removeClass('d-none')
+      $('[data-step]').removeClass('is-active')
+      $('[data-step="' + step + '"]').addClass('is-active')
+      $('#activeStep').val(step)
+    }
+
+    function updateRoleHint() {
+      var role = $('#roleSelect').val()
+      var hint = 'Des champs complémentaires pourront être affichés ici selon le rôle sélectionné.'
+      if (role === 'PARTICIPANT') {
+        hint = 'Profil participant : nom et prénom suffisent pour l’instant.'
+      } else if (role === 'MENTOR') {
+        hint = 'Profil mentor : nom et prénom seront enregistrés avec le compte.'
+      } else if (role === 'JURY') {
+        hint = 'Profil jury : nom et prénom seront enregistrés avec le compte.'
+      } else if (role === 'ORGANISATEUR') {
+        hint = 'Profil organisateur : nom et prénom seront enregistrés avec le compte.'
+      }
+      $('#roleHint').text(hint)
+    }
+
+    function showHidePassword() {
+      var input = $('#motDePasse')
+      var icon = $('#eyeIcon')
+      if (input.attr('type') == 'password') {
+        input.attr('type', 'text')
+        icon.removeClass('bi-eye').addClass('bi-eye-slash');
+      } else {
+        input.attr('type', 'password')
+        icon.removeClass('bi-eye-slash').addClass('bi-eye');
+      }
+    }
+
+    $(function () {
+      setActiveStep(getActiveStep())
+      updateRoleHint()
+
+      $('#goStep2').on('click', function () {
+        var fields = ['#pseudo', '#email', '#motDePasse', '#roleSelect']
+        for (var i = 0; i < fields.length; i++) {
+          var element = document.querySelector(fields[i])
+          if (element && !element.reportValidity()) {
+            return
+          }
+        }
+        setActiveStep(2)
+      })
+
+      $('#backStep1').on('click', function () {
+        setActiveStep(1)
+      })
+
+      $('#roleSelect').on('change', updateRoleHint)
+    })
+  </script>
+
+</body>
+
+</html>

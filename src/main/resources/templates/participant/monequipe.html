@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{_fragments/layout :: head('Mon équipe')}">
+  <meta charset="UTF-8">
+  <title>Mon équipe</title>
+</head>
+
+<body>
+
+  <header th:replace="~{_fragments/layout :: header}"></header>
+
+  <section class="container my-4">
+
+    <h1 class="text-center mb-4" th:text="${estCreateur} ? 'Gestion de mon équipe' : 'Mon équipe'">Mon équipe</h1>
+
+    <div th:replace="~{_fragments/component :: alert}"></div>
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+
+        <div class="d-flex justify-content-between align-items-start flex-wrap">
+          <div>
+            <h4 class="mb-1" th:text="${equipe.nom}">Nom de l'équipe</h4>
+            <div class="text-muted small">N° : <span th:text="${equipe.idEquipe}">1</span></div>
+          </div>
+          <div>
+            <span th:if="${equipe.valide != null and equipe.valide}" class="badge rounded-pill bg-success">
+              Validée
+            </span>
+            <span th:unless="${equipe.valide != null and equipe.valide}"
+              class="badge rounded-pill bg-warning text-dark">
+              En attente de validation
+            </span>
+          </div>
+        </div>
+
+        <hr>
+
+        <!-- Section Gestion : renommer l'équipe (créateur uniquement) -->
+        <div th:if="${estCreateur}">
+          <h6 class="mb-2">Renommer l'équipe</h6>
+          <form th:action="@{/equipe/renommer}" method="post" class="row g-2 mb-3">
+            <div class="col">
+              <input type="text" name="nouveauNom" class="form-control" required minlength="2" maxlength="100"
+                th:value="${equipe.nom}" placeholder="Nouveau nom">
+            </div>
+            <div class="col-auto">
+              <button type="submit" class="btn btn-primary">Enregistrer</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Bouton Quitter (membres non créateurs uniquement) -->
+        <div th:unless="${estCreateur}">
+          <form th:action="@{/equipe/quitter}" method="post"
+            onsubmit="return confirm('Êtes-vous sûr de vouloir quitter cette équipe ?');">
+            <button type="submit" class="btn btn-outline-danger">
+              <i class="bi-box-arrow-right"></i> Quitter cette équipe
+            </button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- =========================== -->
+    <!-- LISTE DES MEMBRES           -->
+    <!-- =========================== -->
+    <div class="card shadow-sm">
+      <div class="card-body">
+
+        <h5 class="card-title mb-3">
+          Membres de l'équipe
+          <span class="badge bg-secondary" th:text="${#lists.size(membres)}">0</span>
+        </h5>
+
+        <p th:if="${membres == null or #lists.isEmpty(membres)}" class="text-muted fst-italic mb-0">
+          Aucun membre pour le moment.
+        </p>
+
+        <ul th:if="${membres != null and not #lists.isEmpty(membres)}" class="list-group">
+          <li th:each="membre : ${membres}"
+            class="list-group-item d-flex justify-content-between align-items-center flex-wrap">
+
+            <!-- Identité -->
+            <div>
+              <i class="bi-person-circle me-2"></i>
+              <span th:text="${membre.prenom + ' ' + membre.nom}">Prénom Nom</span>
+
+              <!-- Badge Créateur -->
+              <span th:if="${equipe.idCreateur != null and equipe.idCreateur == membre.idParticipant}"
+                class="badge bg-primary ms-2">
+                Créateur
+              </span>
+
+              <!-- Badge Nouveau membre (demande en attente) -->
+              <span th:if="${(membre.valide == null or not membre.valide)
+                          and (equipe.idCreateur == null or equipe.idCreateur != membre.idParticipant)}"
+                class="badge bg-warning text-dark ms-2">
+                Nouveau membre
+              </span>
+            </div>
+
+            <!-- Actions (créateur uniquement, jamais sur lui-même) -->
+            <div th:if="${estCreateur and equipe.idCreateur != membre.idParticipant}" class="mt-2 mt-md-0">
+
+              <!-- Cas : membre en attente -> Accepter / Rejeter -->
+              <th:block th:if="${membre.valide == null or not membre.valide}">
+                <form th:action="@{'/equipe/membre/' + ${membre.idParticipant} + '/accepter'}" method="post"
+                  class="d-inline">
+                  <button type="submit" class="btn btn-sm btn-success">
+                    <i class="bi-check-lg"></i> Accepter
+                  </button>
+                </form>
+                <form th:action="@{'/equipe/membre/' + ${membre.idParticipant} + '/rejeter'}" method="post"
+                  class="d-inline" onsubmit="return confirm('Rejeter cette demande ?');">
+                  <button type="submit" class="btn btn-sm btn-outline-danger">
+                    <i class="bi-x-lg"></i> Rejeter
+                  </button>
+                </form>
+              </th:block>
+
+              <!-- Cas : membre confirmé -> Supprimer -->
+              <th:block th:if="${membre.valide != null and membre.valide}">
+                <form th:action="@{'/equipe/membre/' + ${membre.idParticipant} + '/supprimer'}" method="post"
+                  class="d-inline" onsubmit="return confirm('Retirer ce membre de l\'équipe ?');">
+                  <button type="submit" class="btn btn-sm btn-outline-danger">
+                    <i class="bi-person-dash"></i> Retirer
+                  </button>
+                </form>
+              </th:block>
+
+            </div>
+
+          </li>
+        </ul>
+
+        <hr class="my-4">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <h5 class="card-title mb-0">Projet</h5>
+          <a th:if="${projet != null and projet.contenuPdf != null}" th:href="@{/equipe/projet/pdf}"
+            class="btn btn-outline-primary btn-sm">
+            Consulter le PDF
+          </a>
+        </div>
+
+        <div th:if="${projet == null}" class="alert alert-light border mb-4">
+          Aucun projet n'a encore été déposé pour cette équipe.
+        </div>
+
+        <div th:if="${projet != null}" class="alert alert-light border mb-4">
+          <div class="fw-semibold" th:text="${projet.nomProjet}">Nom du projet</div>
+          <div class="text-muted small" th:if="${projet.nomFichierPdf != null}" th:text="${projet.nomFichierPdf}">
+            projet.pdf
+          </div>
+        </div>
+
+        <div th:if="${estCreateur}" class="card border-primary">
+          <div class="card-body">
+            <h6 class="mb-3">Déposer un projet PDF</h6>
+            <form th:action="@{/equipe/projet/deposer}" method="post" enctype="multipart/form-data">
+              <div class="row g-2">
+                <div class="col-12 mb-2">
+                  <label class="form-label" for="nomProjet">Nom du projet</label>
+                  <input type="text" id="nomProjet" name="nomProjet" class="form-control" required
+                    placeholder="Nom du projet">
+                </div>
+                <div class="col-12 mb-3">
+                  <label class="form-label" for="fichierPdf">Fichier PDF</label>
+                  <input type="file" id="fichierPdf" name="fichierPdf" class="form-control"
+                    accept="application/pdf,.pdf" required>
+                </div>
+                <div class="col-12 text-end">
+                  <button type="submit" class="btn btn-primary">Déposer le projet</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="mt-3 text-center">
+      <a th:href="@{/participant/dashboard}" class="btn btn-outline-secondary">
+        <i class="bi-arrow-left"></i> Retour au dashboard
+      </a>
+    </div>
+
+  </section>
+
+  <footer th:replace="~{_fragments/layout :: footer}"></footer>
+
+  <th:block th:replace="~{_fragments/layout :: bottom-scripts}"></th:block>
+
+</body>
+
+</html>

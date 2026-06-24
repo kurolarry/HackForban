@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html th:with="tabTitle='Créer une équipe'" lang="fr">
+
+<head th:replace="~{_fragments/layout :: head(${tabTitle})}">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../../static/css/styles.css" />
+  <title>Créer une équipe</title>
+</head>
+
+<body>
+
+  <!-- -->
+  <!-- En-tête de page - barre de navigation -->
+  <!-- -->
+  <header th:replace="~{_fragments/layout :: header }"></header>
+
+  <!-- -->
+  <!-- Contenu de la page -->
+  <!-- -->
+  <section class="container my-4">
+
+    <!-- Titre de la page -->
+    <h2 class="mb-4 text-center">Créer une équipe</h2>
+
+    <!-- Message d'alerte -->
+    <div th:replace="~{_fragments/component :: alert}"></div>
+
+    <!-- Ajustement en largeur -->
+    <div class="mt-lg-4 mx-auto participant-create-team">
+
+      <div class="card shadow-sm">
+        <div class="card-body">
+
+          <!-- Formulaire de saisie -->
+          <form th:action="@{/equipe/creer}" th:object="${item}" method="post">
+
+            <input type="hidden" th:field="*{idHackathon}">
+
+            <div th:if="${hackathon != null}" class="alert alert-info small mb-3">
+              Votre équipe sera créée pour le hackathon <strong th:text="${hackathon.nom}">Hackathon</strong>.
+            </div>
+
+            <!-- Information : numéro auto -->
+            <div class="alert alert-info small mb-3">
+              <i class="bi-info-circle"></i>&nbsp;
+              Le <strong>numéro de l'équipe</strong> sera attribué automatiquement
+              par le système après la création.
+            </div>
+
+            <!-- Nom de l'équipe -->
+            <div class="row my-3">
+              <div class="col-12 col-xl-4">
+                <label for="nom" class="col-form-label">Nom *</label>
+              </div>
+              <div class="col">
+                <input type="text" th:field="*{nom}" required minlength="2" maxlength="100" autofocus
+                  class="form-control" placeholder="Ex : Les Pythons">
+                <div th:errors="*{nom}" class="text-danger"></div>
+              </div>
+            </div>
+
+            <!-- Boutons en bas du formulaire -->
+            <div class="mt-4 text-center">
+              <input type="submit" class="btn btn-primary" value="Créer l'équipe">
+              <a th:href="@{/participant/dashboard}" class="btn btn-outline-secondary">Annuler</a>
+            </div>
+
+          </form> <!-- Fin Formulaire de saisie -->
+
+        </div>
+      </div>
+
+    </div> <!-- Fin Ajustement en largeur -->
+
+  </section> <!-- Fin Contenu de la page -->
+
+  <!-- -->
+  <!-- Pied de page -->
+  <!-- -->
+  <footer th:replace="~{_fragments/layout :: footer}"></footer>
+
+  <!-- Scripts définis dans le layout -->
+  <th:block th:replace="~{_fragments/layout :: bottom-scripts}"></th:block>
+
+</body>
+
+</html>

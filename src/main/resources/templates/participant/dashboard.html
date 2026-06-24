@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{_fragments/layout :: head('Dashboard Participant')}">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Participant</title>
+</head>
+
+<body>
+
+  <header th:replace="~{_fragments/layout :: header}"></header>
+
+  <section class="container my-4">
+    <div class="row align-items-center mb-4 g-3">
+      <div class="col-12 col-lg-8">
+        <h1 class="mb-1">Hackathons disponibles</h1>
+        <p class="text-muted mb-0">Choisis un hackathon pour voir les équipes et rejoindre celle que tu veux.</p>
+      </div>
+      <div class="col-12 col-lg-4 text-lg-end">
+        <a th:if="${dejaInscritEquipe}" th:href="@{/equipe/mienne}" class="btn btn-outline-primary">
+          Voir mon équipe
+        </a>
+        <a th:href="@{/participant/resultats}" class="btn btn-outline-secondary ms-lg-2 mt-2 mt-lg-0">
+          Résultats
+        </a>
+      </div>
+    </div>
+
+    <div th:replace="~{_fragments/component :: alert}"></div>
+
+    <div class="card shadow-sm mb-4" th:if="${dejaInscritEquipe}">
+      <div class="card-body d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div>
+          <div class="text-muted small">Votre équipe actuelle</div>
+          <div class="fw-semibold" th:text="${equipeCourante != null ? equipeCourante.nom : 'Équipe'}">Équipe</div>
+          <div class="text-muted small" th:if="${hackathonCourant != null}" th:text="${hackathonCourant.nom}">Hackathon
+          </div>
+        </div>
+        <div class="text-md-end">
+          <span class="badge bg-warning text-dark me-2" th:if="${!estCreateur}">Membre</span>
+          <span class="badge bg-success me-2" th:if="${estCreateur}">Créateur</span>
+          <a th:href="@{/equipe/mienne}" class="btn btn-primary mt-2 mt-md-0">Ouvrir mon équipe</a>
+        </div>
+      </div>
+    </div>
+
+    <div th:if="${hackathons == null or #lists.isEmpty(hackathons)}" class="alert alert-info">
+      Aucun hackathon n'est disponible pour le moment.
+    </div>
+
+    <div th:if="${hackathons != null and not #lists.isEmpty(hackathons)}" class="row g-3">
+      <div class="col-12 col-lg-6" th:each="hackathon : ${hackathons}">
+        <div class="card shadow-sm h-100">
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex justify-content-between gap-3 mb-2">
+              <div>
+                <h2 class="h5 mb-1" th:text="${hackathon.nom}">Hackathon</h2>
+                <div class="text-muted small" th:text="${hackathon.lieu}">Lieu</div>
+              </div>
+              <span class="badge text-bg-light border" th:text="${hackathon.idHackathon}">1</span>
+            </div>
+
+            <p class="text-muted" th:text="${hackathon.description}">Description</p>
+
+            <div class="row g-2 small mb-3">
+              <div class="col-6">
+                <div class="text-muted">Début</div>
+                <div class="fw-semibold" th:text="${hackathon.dateDebut}">2026-06-01</div>
+              </div>
+              <div class="col-6">
+                <div class="text-muted">Fin</div>
+                <div class="fw-semibold" th:text="${hackathon.dateFin}">2026-06-03</div>
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <span class="badge text-bg-primary"
+                th:text="${nbEquipesParHackathon != null ? nbEquipesParHackathon.get(hackathon.idHackathon) : 0} + ' équipes'">0
+                équipes</span>
+            </div>
+
+            <div class="mt-auto d-flex gap-2">
+              <a th:href="@{/participant/hackathons/{id}(id=${hackathon.idHackathon})}"
+                class="btn btn-primary flex-fill">
+                Participer
+              </a>
+              <a th:href="@{/hackathons/{id}(id=${hackathon.idHackathon})}"
+                class="btn btn-outline-secondary">Détails</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer th:replace="~{_fragments/layout :: footer}"></footer>
+
+  <th:block th:replace="~{_fragments/layout :: bottom-scripts}"></th:block>
+
+  <script th:inline="javascript">
+    var URL_MEMBRES_PREFIX = /*[[@{/participant/equipe/}]]*/ '/participant/equipe/';
+
+    $(function () {
+      var $search = $('#equipe-search');
+      var $rows = $('#equipes-table tbody tr');
+      var $emptySearch = $('#equipes-empty-search');
+
+      function filtrerEquipes() {
+        var q = ($search.val() || '').toLowerCase().trim();
+        var visibles = 0;
+        $rows.each(function () {
+          var $tr = $(this);
+          var id = ($tr.find('td').eq(0).text() || '').toLowerCase();
+          var nom = ($tr.find('td').eq(1).text() || '').toLowerCase();
+          var match = (q === '' || id.indexOf(q) >= 0 || nom.indexOf(q) >= 0);
+          $tr.toggle(match);
+          if (match) visibles++;
+        });
+        $emptySearch.toggleClass('d-none', visibles > 0);
+      }
+
+      $search.on('input', filtrerEquipes);
+      $('#equipe-search-clear').on('click', function () {
+        $search.val('');
+        filtrerEquipes();
+        $search.focus();
+      });
+
+      $('#equipes-table tbody').on('click', 'tr', function () {
+        var $tr = $(this);
+        var idEquipe = $tr.attr('data-id-equipe');
+        $('#equipes-table tbody tr').removeClass('table-active');
+        $tr.addClass('table-active');
+        $.get(URL_MEMBRES_PREFIX + idEquipe + '/membres')
+          .done(function (html) {
+            $('#equipe-details').replaceWith(html);
+          })
+          .fail(function () {
+            $('#equipe-details .card-body').html('<div class="alert alert-danger mb-0">Impossible de charger les membres de cette equipe.</div>');
+          });
+      });
+    });
+  </script>
+
+</body>
+
+</html>
